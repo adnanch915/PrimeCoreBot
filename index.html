@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090909">
+<title>PrimrCore | Telegram Mini App</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#090909;--panel:#141414;--panel2:#1b1b1b;--line:#292929;--text:#f5f3ed;--muted:#96938b;--gold:#d9b96a;--green:#62c69b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.app{max-width:520px;min-height:100dvh;margin:auto;padding:env(safe-area-inset-top) 16px calc(24px + env(safe-area-inset-bottom))}
+header{height:62px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);margin-bottom:20px}
+.brand{font-size:17px;letter-spacing:.08em;font-weight:800}.brand span{color:var(--gold);font-weight:400}
+.user{font-size:12px;color:var(--muted);max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.action{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:13px 14px;display:flex;align-items:center;gap:10px;text-align:left;font-weight:700}
+.action .ico{width:34px;height:34px;border-radius:11px;background:#282318;color:var(--gold);display:grid;place-items:center;font-size:19px}
+.action small{display:block;color:var(--muted);font-size:11px;font-weight:500}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:12px}
+.eyebrow{font-size:12px;color:var(--muted);letter-spacing:.04em}.profit{font-size:32px;font-weight:750;letter-spacing:-.04em;margin:6px 0 2px}.hint{font-size:11px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:var(--panel2);border-radius:13px;padding:13px}.stat label{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}.stat strong{font-size:15px}
+.duration{display:flex;align-items:center;justify-content:space-between;gap:12px}.duration strong{font-size:16px}.pill{font-size:11px;border:1px solid #55472a;color:var(--gold);padding:4px 9px;border-radius:99px}
+.menu-head{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 10px}.menu-head h2{font-size:14px;margin:0}.menu-toggle{background:transparent;border:1px solid var(--line);border-radius:10px;padding:7px 11px;font-size:12px}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:8px}.menu button{background:var(--panel);border:1px solid var(--line);border-radius:12px;text-align:left;padding:12px;font-size:13px}.menu button span{display:block;color:var(--muted);font-size:10px;margin-top:2px}
+.notice{margin-top:16px;color:var(--muted);font-size:11px;text-align:center}
+.view{display:none}.view.active{display:block}.back{background:none;border:0;color:var(--gold);padding:4px 0 14px;font-size:13px}.view h2{font-size:21px;margin:2px 0 8px}.view p{color:var(--muted);font-size:13px}
+.field{width:100%;padding:12px;border-radius:11px;border:1px solid var(--line);background:#101010;color:var(--text);margin:8px 0 12px}
+.primary{background:var(--gold);color:#111;border:0;border-radius:12px;padding:12px 16px;font-weight:800;width:100%}
+.disabled-note{border:1px solid #4b4028;background:#211d14;padding:12px;border-radius:12px;color:#d8c89c;font-size:12px;margin-top:12px}
+@media(min-width:440px){.app{padding-left:20px;padding-right:20px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="brand">PRIMR<span>CORE</span></div><div class="user" id="tgUser">Telegram Mini App</div></header>
+
+<main id="dashboard" class="view active">
+  <div class="quick">
+    <button class="action" data-open="deposit"><span class="ico">↓</span><span>Deposit<small>Add funds</small></span></button>
+    <button class="action" data-open="withdrawal"><span class="ico">↑</span><span>Withdrawal<small>Request payout</small></span></button>
+  </div>
+
+  <section class="card">
+    <div class="eyebrow">MY PROFIT</div>
+    <div class="profit" id="profitValue">—</div>
+    <div class="hint">Account data will appear after secure sign-in</div>
+  </section>
+
+  <section class="grid">
+    <div class="stat"><label>MY PACKAGE</label><strong id="packageValue">Not connected</strong></div>
+    <div class="stat"><label>PLAN STATUS</label><strong id="statusValue">Not connected</strong></div>
+  </section>
+
+  <section class="card" style="margin-top:12px">
+    <div class="duration"><div><div class="eyebrow">PLAN DURATION</div><strong>100 Days</strong></div><span class="pill">Account linked data</span></div>
+    <div class="hint" style="margin-top:10px">Start date · End date · Remaining days</div>
+  </section>
+
+  <div class="menu-head"><h2>Quick menu</h2><button class="menu-toggle" id="menuToggle">Hide menu</button></div>
+  <nav class="menu" id="menu">
+    <button data-open="packages">Packages<span>View available packages</span></button>
+    <button data-open="team">My Team<span>Referral overview</span></button>
+    <button data-open="rewards">Rewards<span>Eligible rewards</span></button>
+    <button data-open="transactions">Transactions<span>Account activity</span></button>
+    <button data-open="profile">Profile<span>Personal details</span></button>
+    <button data-open="support">Support<span>Get help</span></button>
+    <button data-open="settings">Settings<span>App preferences</span></button>
+  </nav>
+  <div class="notice">PrimrCore · Secure account access</div>
+</main>
+
+<section id="subview" class="view">
+  <button class="back" id="back">← Back to dashboard</button>
+  <h2 id="subTitle">Section</h2>
+  <p id="subText">This section will be connected to your verified account.</p>
+  <div id="subContent"></div>
+</section>
+</div>
+<script>
+(function(){
+ const tg=window.Telegram&&window.Telegram.WebApp;
+ if(tg){tg.ready();tg.expand();try{tg.setHeaderColor('#090909');tg.setBackgroundColor('#090909')}catch(e){}
+   const u=tg.initDataUnsafe&&tg.initDataUnsafe.user;
+   if(u){document.getElementById('tgUser').textContent=[u.first_name,u.last_name].filter(Boolean).join(' ')||'Telegram user';}
+ }
+ const labels={
+  deposit:['Deposit','Deposit requests will be enabled after a secure, verified payment provider is connected.'],
+  withdrawal:['Withdrawal','Withdrawal requests will be enabled after the account and payout process are securely verified.'],
+  packages:['Packages','Available product packages and their full terms will be shown here.'],
+  team:['My Team','Your verified team and referral activity will appear here.'],
+  rewards:['Rewards','Only confirmed, eligible rewards from the connected account will be displayed.'],
+  transactions:['Transactions','Your verified account transaction history will appear here.'],
+  profile:['Profile','Your Telegram-linked profile details will appear here after secure server-side verification.'],
+  support:['Support','Support contact and message options will be connected here.'],
+  settings:['Settings','Language and account preferences will appear here.']
+ };
+ const dash=document.getElementById('dashboard'),sub=document.getElementById('subview');
+ function openView(key){
+   const item=labels[key];if(!item)return;
+   document.getElementById('subTitle').textContent=item[0];
+   document.getElementById('subText').textContent=item[1];
+   const content=document.getElementById('subContent');
+   content.innerHTML='';
+   if(key==='deposit'||key==='withdrawal'){
+     const note=document.createElement('div');note.className='disabled-note';
+     note.textContent='Not active yet — no money will be collected or transferred from this preview.';
+     content.appendChild(note);
+   }
+   dash.classList.remove('active');sub.classList.add('active');
+   if(tg&&tg.HapticFeedback)tg.HapticFeedback.selectionChanged();
+ }
+ document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>openView(b.dataset.open)));
+ document.getElementById('back').addEventListener('click',()=>{sub.classList.remove('active');dash.classList.add('active')});
+ const menu=document.getElementById('menu'),toggle=document.getElementById('menuToggle');
+ toggle.addEventListener('click',()=>{const hidden=menu.hidden;menu.hidden=!hidden;toggle.textContent=hidden?'Hide menu':'Show menu'});
+})();
+</script>
+</body>
+</html>
